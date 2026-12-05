@@ -1,0 +1,31 @@
+Ver.0.27.9 透過調整
+- 白フチや白残りが見えやすい主要素材の透過処理を調整
+- 透明部分に周辺色をなじませ、縮小表示時の白浮きを軽減
+- index.html / game.js / assets(主要26点) を更新
+updated:
+room-0.webp
+room-1.webp
+room-2.webp
+room-3.webp
+room-4.webp
+room-5.webp
+walk-white-0.webp
+walk-white-1.webp
+walk-white-2.webp
+walk-white-3.webp
+F001.webp
+F003.webp
+F005.webp
+F007.webp
+F008.webp
+F010.webp
+F013.webp
+F018.webp
+F020.webp
+F025.webp
+F043.webp
+F044.webp
+F045.webp
+F046.webp
+F050.webp
+F053.webp
