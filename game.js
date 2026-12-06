@@ -145,22 +145,22 @@ function petSmile(id){const im=smilePreload[id];return im&&im.complete&&im.natur
 // G13: furniture-footprint walking. Pets may pass each other, but avoid furniture feet.
 const petDepthZ=y=>110+Math.round(y);
 function positionPet(w){const el=w.el;el.style.left=w.x+'%';el.style.right='auto';el.style.bottom=(100-w.y)+'%';el.style.translate='-50% 0';el.style.zIndex=petDepthZ(w.y);}
-function newWalkingPet(el){return {el,x:el.classList.contains('petone')?24:78,y:el.classList.contains('petone')?93:86,dir:el.classList.contains('petone')?1:-1,frame:0,until:performance.now()+1300,stuck:0};}
-function stopForPet(el){const id=Number(el.dataset.a.slice(4));let w=walkingPets.get(id);if(!w||w.el!==el){w=newWalkingPet(el);walkingPets.set(id,w);}w.until=performance.now()+3500;w.stuck=0;positionPet(w);el.classList.remove('walking');const img=el.querySelector('img');img.src=petSmile(id);img.style.transform='';}
+function newWalkingPet(el){return {el,x:el.classList.contains('petone')?24:78,y:el.classList.contains('petone')?93:86,dir:el.classList.contains('petone')?1:-1,frame:0,until:performance.now()+1300,stuck:0,leg:0,vy:0,speed:1};}
+function stopForPet(el){const id=Number(el.dataset.a.slice(4));let w=walkingPets.get(id);if(!w||w.el!==el){w=newWalkingPet(el);walkingPets.set(id,w);}w.until=performance.now()+3500;w.stuck=0;w.leg=0;positionPet(w);el.classList.remove('walking');const img=el.querySelector('img');img.src=petSmile(id);img.style.transform='';}
 function furnitureFootprint(v,o,bounds){const f=furniture.find(f=>f.id===v.id);const scale=v.scale||1;const size=f?.size||roomSizes[v.id]||'medium';const base={small:[5.2,3.4],medium:[7.5,4.2],large:[10.5,4.8]}[size]||[7.5,4.2];const b=o.getBoundingClientRect();const rx=Math.max(base[0]*scale,Math.min(13,b.width/bounds.width*18)*scale);const ry=Math.max(base[1]*scale,Math.min(6,b.height/bounds.height*8)*scale);const y=clamp(v.y+ry*.55,72,95);return {x:v.x,y,rx,ry};}
 function petObstacles(scene,id){const bounds=scene.getBoundingClientRect();if(!bounds.width||!bounds.height)return [];
  const obstacles=[];for(const o of scene.querySelectorAll('.roomobject')){const v=currentRoom().placed[Number(o.dataset.roomObject)];if(!v||isRug(v)||v.y<56)continue;obstacles.push(furnitureFootprint(v,o,bounds));}
  return obstacles;}
 function overlapScore(x,y,obstacles){return obstacles.reduce((sum,o)=>sum+Math.max(0,1-Math.abs(x-o.x)/o.rx)*Math.max(0,1-Math.abs(y-o.y)/o.ry),0);}
-// Keep a committed horizontal direction; turn at the room edges.
-// Furniture is a soft obstacle: if no detour is possible, continue behind/in front of it.
+// Independent wandering legs; furniture is a soft obstacle.
+function newPetLeg(w,random=Math.random){w.dir=w.x>=83?-1:w.x<=17?1:(random()<.5?-1:1);w.vy=(random()-.5)*1.25;w.speed=.65+random()*.55;w.leg=16+Math.floor(random()*35);}
 function choosePetStep(w,obstacles){
- const dir=w.x>=86? -1:w.x<=14?1:w.dir;
- const x=clamp(w.x+dir*1.05,12,88), old=overlapScore(w.x,w.y,obstacles);
- const straight=overlapScore(x,w.y,obstacles);
- if(straight<=old+1e-8)return {x,y:w.y,dir};
- let best={x,y:w.y,dir}, score=straight;
- for(const dy of [-.85,.85]){const y=clamp(w.y+dy,72,95);const n=overlapScore(x,y,obstacles);if(n<score-1e-8){best={x,y,dir};score=n;}}
+ if(w.leg<=0)newPetLeg(w);
+ const dir=w.x>=86?-1:w.x<=14?1:w.dir;
+ let vy=w.vy;if((w.y<=73&&vy<0)||(w.y>=94&&vy>0))vy=-vy;
+ const x=clamp(w.x+dir*w.speed,12,88), y=clamp(w.y+vy,72,95), old=overlapScore(w.x,w.y,obstacles);
+ let best={x,y,dir,vy},score=overlapScore(x,y,obstacles);
+ if(score>old+1e-8){for(const dy of [-.85,.85]){const yy=clamp(w.y+dy,72,95),n=overlapScore(x,yy,obstacles);if(n<score-1e-8){best={x,y:yy,dir,vy};score=n;}}}
  return best;
 }
 function tickCatWalk(){
@@ -173,7 +173,7 @@ function tickCatWalk(){
  const now=performance.now();if(el.classList.contains('petted')||now<w.until){img.src=el.classList.contains('petted')?petSmile(id):roomImage('room-'+id);el.classList.remove('walking');img.style.transform='';continue;}
  const step=choosePetStep(w,petObstacles(scene,id));
  w.stuck=0;Object.assign(w,step);positionPet(w);el.classList.add('walking');img.src=catWalkFrames[id][w.frame++%4];img.style.transform=w.dir<0?'scaleX(-1)':'scaleX(1)';
- if(w.frame%36===0)w.until=now+1700;
+ if(--w.leg<=0)w.until=now+900+Math.random()*2200;
  }
 }
 setInterval(tickCatWalk,150);
@@ -185,7 +185,7 @@ function roomAction(a){if(view!=='myroom')return false;if(roomDrag)return true;l
 app.addEventListener('pointerdown',e=>{let el=e.target.closest('[data-room-object]');if(view!=='myroom'||!roomEdit||roomDrag||!el||!e.isPrimary)return;let i=Number(el.dataset.roomObject),v=currentRoom().placed[i];if(!v)return;let b=app.querySelector('#roomscene').getBoundingClientRect();roomSelected=i;if(!b.width||!b.height)return;roomDrag={i,el,b,room:currentRoom(),dx:e.clientX-b.left-v.x*b.width/100,dy:e.clientY-b.top-v.y*b.height/100,pid:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch{roomDrag=null;return}e.preventDefault()});
 app.addEventListener('pointermove',e=>{let d=roomDrag;if(!d||e.pointerId!==d.pid)return;if(view!=='myroom'||currentRoom()!==d.room||!d.room.placed[d.i]){roomDrag=null;return}let v=d.room.placed[d.i];v.x=clamp((e.clientX-d.b.left-d.dx)/d.b.width*100,12,88);v.y=clamp((e.clientY-d.b.top-d.dy)/d.b.height*100,43,88);d.el.style.left=v.x+'%';d.el.style.top=v.y+'%';d.el.style.zIndex=objectZ(v)});
 function endRoomDrag(e){if(!roomDrag||e.pointerId!==roomDrag.pid)return;roomDrag=null;save();render()};app.addEventListener('pointerup',endRoomDrag);app.addEventListener('pointercancel',endRoomDrag);app.addEventListener('lostpointercapture',endRoomDrag);function interruptRoomDrag(){if(!roomDrag)return;roomDrag=null;save();if(view==='myroom')render()}document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptRoomDrag()});window.addEventListener('pagehide',interruptRoomDrag);window.addEventListener('orientationchange',interruptRoomDrag);
-function render(){for(const el of app.querySelectorAll('.roompet')){clearTimeout(petTimers.get(el));petTimers.delete(el);}walkingPets.clear();let x=s(),h=`<header><h1>ねこぽわん</h1><span>✦ ${data.coins}</span></header><small class="muted">Ver.0.31.9 猫のすり抜け改善</small>`;if(notice)h+=`<small>${notice}</small>`;
+function render(){for(const el of app.querySelectorAll('.roompet')){clearTimeout(petTimers.get(el));petTimers.delete(el);}walkingPets.clear();let x=s(),h=`<header><h1>ねこぽわん</h1><span>✦ ${data.coins}</span></header><small class="muted">Ver.0.32.0 猫のすり抜け改善</small>`;if(notice)h+=`<small>${notice}</small>`;
 if(view==='home')h+=`<section class="storyhome ${data.settings.reduce?'quiet':''}"><div class="storysun" aria-hidden="true"></div><div class="roomcats"><img src="${roomImage('room-4')}" alt="白猫"><img src="${roomImage('room-0')}" alt="ハチワレ"></div><h2>つなげて、ぽわん。</h2><p>なでて、ほっこり。</p><small>今日も、小さなひだまりへ。</small></section><nav class="homejourney">${btn('🌷 小さな冒険へ','worlds',true)}${btn('わたしのお部屋','myroom')}${btn('自由に遊ぶ','mode')}</nav><section class="bookcard homesection"><h2>今日のお楽しみ</h2><nav>${btn('今日の贈り物','daily')}${btn('季節のおたより','events')}${btn('お楽しみくじ','lottery')}</nav></section><section class="bookcard homesection"><h2>宝物を集めよう</h2><nav>${btn('交換所','shop')}${btn('家具屋さん','furniture-shop')}${btn('とくべつな家具','premium-preview')}${btn('宝物帳','collection')}</nav></section>${btn('設定','settings')}${btn('ねこぽわんについて','about')}`;
 if(view==='about')h+=`<section class="bookcard about-neko"><h2>ねこぽわんについて</h2><p>小さな楽しみから、小さな命の幸せへ。</p><p>「ねこぽわん」は、日々の暮らしに小さな楽しみと癒やしを届けるとともに、ゲーム収益の一部を保護猫活動への支援に役立てることを目指して制作しています。</p><p>遊ぶ楽しさが、小さな命の幸せにつながっていく。</p><p>そんな優しい循環を、皆さまとともに育てていけたらと思っています。</p><p>月の小さな灯り</p><hr><small>支援先・割合・実施時期は検討中です。支援開始後は公式ホームページで実績を報告する予定です。</small></section>${btn('ホームへ','home')}`;
 if(view==='myroom')h=roomWatch?roomPanel():h+roomPanel()+btn('ホームへ','home');
