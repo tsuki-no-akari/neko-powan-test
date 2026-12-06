@@ -57,4 +57,56 @@
 .roomwindow{border-radius:8px}.roomwindow:after{border-radius:inherit}.roompet.walking img{animation:none;object-fit:contain}.roompet.walking{animation:none;overflow:visible}.roompet[data-a="pet-4"]{animation:none}.roompet[data-a="pet-4"] img{animation:none}.petheart{top:-12%;left:48%;font-size:clamp(22px,5vw,36px);color:#ed6691;text-shadow:0 1px 3px #71384b,0 0 3px white;-webkit-text-stroke:1px #fff;z-index:5}.petheart.hearttwo{left:14%;font-size:23px;top:-4%}.petheart.heartthree{left:76%;font-size:19px;top:0}.petted .petheart{animation:heartFloat277 2.8s ease-out both}.petted .hearttwo{animation-delay:.15s}.petted .heartthree{animation-delay:.3s}@keyframes heartFloat277{0%{opacity:0;transform:translateY(0) scale(.7)}12%{opacity:1;transform:translateY(-5px) scale(1)}65%{opacity:1}100%{opacity:0;transform:translateY(-32px) scale(1.12)}}.stillroom .petted .petheart{animation:none;opacity:1}@media(prefers-reduced-motion:reduce){.petted .petheart{animation:none;opacity:1}}
 .placedpicker{margin:8px 0}.placedpicker .roomtabs{justify-content:flex-start}.placedpicker .roomtabs button{min-height:44px}
 .roompet,.roompet.petted{animation:none}.roompet.petted img{animation:none}
-.roompet.walking[data-a="pet-0"] img{scale:1.05;transform-origin:50% 96%}.roompet.walking[data-a="pet-2"] img{scale:1.15;transform-origin:50% 96%}.roompet.walking[data-a="pet-3"] img{scale:1.22;transform-origin:50% 96%}</style><main id="app"></main><script src="game.js?v=0293"></script></html>
+.roompet.walking[data-a="pet-0"] img{scale:1.05;transform-origin:50% 96%}.roompet.walking[data-a="pet-2"] img{scale:1.15;transform-origin:50% 96%}.roompet.walking[data-a="pet-3"] img{scale:1.22;transform-origin:50% 96%}
+/* G-12: scale the hit box and artwork together, keeping the furniture anchor fixed. */
+.roomobject{--object-width:29%;width:calc(var(--object-width) * var(--object-scale,1));}
+.roomobject.smallobject{--object-width:15%;width:calc(var(--object-width) * var(--object-scale,1));}
+.roomobject.largeobject{--object-width:40%;width:calc(var(--object-width) * var(--object-scale,1));}
+.roomobject svg{transform:scaleX(var(--object-flip,1));}
+.roomobject[aria-disabled="true"]{pointer-events:none;}
+.roomcurtains[hidden]{display:none;}
+
+/* G12 illustrated window views */
+.roomwindow .windowland{inset:0;width:100%;height:100%;clip-path:none;background-size:cover;background-position:center;}
+.roomwindow span{display:none;}
+.roomscene:not(.night) .roomwindow[data-scenery="garden"] .windowland{height:100%;clip-path:none;background:url("assets/view-garden-day.webp") center/cover no-repeat;}
+.roomscene.night .roomwindow[data-scenery="garden"] .windowland{height:100%;clip-path:none;background:url("assets/view-garden-night.webp") center/cover no-repeat;}
+.roomscene:not(.night) .roomwindow[data-scenery="forest"] .windowland{height:100%;clip-path:none;background:url("assets/view-forest-day.webp") center/cover no-repeat;}
+.roomscene.night .roomwindow[data-scenery="forest"] .windowland{height:100%;clip-path:none;background:url("assets/view-forest-night.webp") center/cover no-repeat;}
+.roomscene:not(.night) .roomwindow[data-scenery="sea"] .windowland{height:100%;clip-path:none;background:url("assets/view-sea-day.webp") center/cover no-repeat;}
+.roomscene.night .roomwindow[data-scenery="sea"] .windowland{height:100%;clip-path:none;background:url("assets/view-sea-night.webp") center/cover no-repeat;}
+.roomscene:not(.night) .roomwindow[data-scenery="snow"] .windowland{height:100%;clip-path:none;background:url("assets/view-snow-day.webp") center/cover no-repeat;}
+.roomscene.night .roomwindow[data-scenery="snow"] .windowland{height:100%;clip-path:none;background:url("assets/view-snow-night.webp") center/cover no-repeat;}
+
+/* G12: new decorative patterns, intentionally lightweight CSS prototypes. */
+.roomscene[data-wall-art="W005"]:before,.surface-swatch[data-surface="W005"]{background-image:radial-gradient(ellipse at 50% 25%,#f8f2df 0 3px,transparent 4px),radial-gradient(ellipse at 25% 65%,#f8f2df 0 2px,transparent 3px),linear-gradient(#c5ded9,#a8cbc6);background-size:44px 44px,44px 44px,100% 100%;background-repeat:repeat;}
+.roomscene[data-wall-art="W006"]:before,.surface-swatch[data-surface="W006"]{background-image:radial-gradient(circle at 25% 30%,#fff5cf 0 1.5px,transparent 2.5px),radial-gradient(circle at 75% 75%,#e3dfef 0 1px,transparent 2px),linear-gradient(#a8b3d2,#c5cce1);background-size:44px 44px,44px 44px,100% 100%;background-repeat:repeat;}
+.roomscene[data-wall-art="W007"]:before,.surface-swatch[data-surface="W007"]{background-image:repeating-linear-gradient(90deg,#f3eadc 0 13px,#e7d9c5 13px 15px,#f7f0e5 15px 29px);background-size:auto;background-repeat:repeat;}
+.roomscene[data-floor-art="FL005"] .roomfloor,.surface-swatch[data-surface="FL005"]{background-image:repeating-linear-gradient(0deg,transparent 0 23px,#aa78464d 24px 25px),repeating-linear-gradient(90deg,#d4aa79 0 37px,#e4c092 37px 75px,#bb8e5d 75px 76px);background-size:auto;background-repeat:repeat;}
+.roomscene[data-floor-art="FL006"] .roomfloor,.surface-swatch[data-surface="FL006"]{background-image:repeating-linear-gradient(0deg,transparent 0 22px,#b5afa0 23px 24px),repeating-linear-gradient(90deg,#e3ded1 0 33px,#d6d0c1 33px 66px,#b5afa0 66px 67px);background-size:auto;background-repeat:repeat;}
+.roomscene[data-curtain="lace"] .roomcurtains i{background:radial-gradient(circle,#ffffffa0 1px,transparent 2px) 0 0/7px 7px,repeating-linear-gradient(90deg,#ffffffa0 0 6px,#ffffff40 6px 12px);border-color:#e7e1d5;opacity:.85}
+.roomscene[data-curtain="linen"] .roomcurtains i{background:repeating-linear-gradient(90deg,#80604012 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#80604020 0%,#ffffff40 20%,#80604010 40%),var(--curtain)}
+
+/* Initial depth before the walking timer starts; editing keeps cats noninteractive. */
+.roompet.petone{z-index:203;bottom:7%;left:12%}.roompet.pettwo{z-index:196;bottom:14%;right:10%}
+
+/* G12 refined decorative surface artwork */
+.roomscene[data-wall-art="W005"]:before,.surface-swatch[data-surface="W005"]{background-image:url("assets/wall-smallflower.svg");background-size:76px 76px;background-repeat:repeat;}
+.roomscene[data-wall-art="W006"]:before,.surface-swatch[data-surface="W006"]{background-image:url("assets/wall-stars.svg");background-size:80px 80px;background-repeat:repeat;}
+.roomscene[data-wall-art="W007"]:before,.surface-swatch[data-surface="W007"]{background-image:url("assets/wall-linenstripe.svg");background-size:48px 48px;background-repeat:repeat;}
+.roomscene[data-floor-art="FL005"] .roomfloor,.surface-swatch[data-surface="FL005"]{background-image:url("assets/floor-honey.svg");background-size:144px 72px;background-repeat:repeat;}
+.roomscene[data-floor-art="FL006"] .roomfloor,.surface-swatch[data-surface="FL006"]{background-image:url("assets/floor-stone.svg");background-size:100px 60px;background-repeat:repeat;}
+.roomscene[data-curtain="lace"] .roomcurtains i{background-image:url("assets/curtain-lace.svg"),linear-gradient(90deg,#fffdf68c,#ffffff42 45%,#fffdf6a0);background-size:19px 19px,100% 100%;background-repeat:repeat,no-repeat;}
+
+/* G-12 v0307: subtle glazing and scene-specific ambient light, no asset replacement */
+.roomscene .roomwindow .windowland::before,.roomscene .roomwindow .windowland::after{content:"";position:absolute;inset:0;pointer-events:none;}
+.roomscene .roomwindow .windowland::before{background:radial-gradient(ellipse at 50% 0%,#fff9df33,transparent 66%),linear-gradient(0deg,#526b6426,transparent 42%);}
+.roomscene.night .roomwindow .windowland::before{background:radial-gradient(ellipse at 72% 17%,#e4edff30,transparent 58%),linear-gradient(0deg,#1d34532b,transparent 50%);}
+.roomscene:not(.night) .roomwindow[data-scenery="forest"] .windowland::before{background:radial-gradient(ellipse at 35% 6%,#fff1bc55,transparent 60%),linear-gradient(0deg,#335d452b,transparent 55%);}
+.roomscene:not(.night) .roomwindow[data-scenery="sea"] .windowland::before{background:linear-gradient(180deg,#fff8d82b,transparent 45%,#d6f4ef20 70%,transparent);}
+.roomscene:not(.night) .roomwindow[data-scenery="snow"] .windowland::before{background:radial-gradient(ellipse at 62% 8%,#fffaf34d,transparent 68%),linear-gradient(0deg,#a3bdd61c,transparent 50%);}
+.roomscene .roomwindow .windowland::after{box-shadow:inset 0 0 8px #384a492b;background:linear-gradient(118deg,transparent 10%,#ffffff18 11%,#ffffff07 26%,transparent 27%,transparent 62%,#ffffff0d 63%,transparent 72%);}
+.roomscene.night .roomwindow .windowland::after{box-shadow:inset 0 0 9px #17294245;background:linear-gradient(118deg,transparent 11%,#dce9ff12 12%,transparent 29%);}
+.roomscene .roomwindow i{background:linear-gradient(90deg,transparent 47%,#ac8d6b 47%,#e4c9a5 49%,#c3a17b 52%,#a88a69 53%,transparent 53%),linear-gradient(transparent 48%,#ab8b69 48%,#e3c6a2 49%,#c3a17b 52%,#a88a69 53%,transparent 53%);pointer-events:none;}
+.roomscene .roomwindow{box-shadow:0 3px 0 #ad8d68,0 5px 0 #d9bc97,0 9px 14px #70583d20;}
+</style><main id="app"></main><script src="game.js?v=0314"></script></html>
