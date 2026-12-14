@@ -164,7 +164,7 @@
 .title-cover{position:relative;isolation:isolate;background:linear-gradient(180deg,#a8bbec 0%,#e6e3f4 40%,#f8e9e4 72%,#fff5e2 100%);box-shadow:0 5px 20px #6f65811a;padding-bottom:12px}.title-art{aspect-ratio:850/459;object-fit:contain}.title-cats{max-width:340px;padding:0 18px;gap:2px 5px;position:relative;margin:4px auto 10px}.title-cats img{max-height:104px;filter:none}.title-actions{padding:8px 16px 4px;gap:12px}.title-actions button{border-radius:24px;min-height:48px;line-height:1.35;white-space:normal}.title-actions .primary{min-height:60px;background:linear-gradient(#fff0cc,#f5dca8);box-shadow:0 3px 0 #c6a87b55}.title-credit{display:block;text-align:center;font-size:12px}.title-cover:not(.quiet){animation:nekoCoverIn .55s ease-out both}@keyframes nekoCoverIn{from{opacity:.15;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .playguide{text-align:left}.playguide h2{text-align:center}.playguide>p:first-of-type{text-align:center}.playguide .guide-hint{font-size:13px;color:#60736a;text-align:center;background:#f1eee4;border-radius:12px;padding:8px}.playguide details{padding:0;margin:8px 0;border:1px solid #d8d3c5;border-radius:14px;background:#fffdf7;overflow:hidden}.playguide summary{padding:12px;min-height:44px;box-sizing:border-box;line-height:1.5}.playguide details[open] summary{background:#e9efe4}.playguide details>p{padding:0 12px;line-height:1.85;margin:10px 0}.guide-magic{padding:0 10px 12px}.guide-magic>div{background:#f8f4eb}.guide-chain{padding:0 8px}.guide-chain img{width:clamp(40px,14vw,64px);height:clamp(40px,14vw,64px)}
 @media(prefers-reduced-motion:reduce){.title-cover:not(.quiet){animation:none}}@media(max-width:340px){.title-cats{padding:0 12px}.title-actions{padding:8px;gap:8px}.title-actions button{font-size:13px}}
-</style><main id="app"></main><script src="game.js?v=03662"></script></html>
+</style><main id="app"></main><script src="game.js?v=03663"></script></html>
 
 <style>.magic-choice{margin-top:8px;padding:8px;border:1px solid #c8b1e2;border-radius:8px;background:#222f49}.magic-choice button img{width:100%;max-width:40px;display:block;margin:auto}.magic-choice button{min-width:0;padding:3px}.magic-choice button small{display:block}</style>
 <style>
@@ -279,3 +279,11 @@
 
 
 
+
+<style id="title-layout-v03663">
+#app[data-view="title"]{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-start}
+#app[data-view="title"] .title-cover{flex:none;width:100%;margin-block:auto;background:linear-gradient(180deg,#a8bbec 0%,#e9e0f8 28%,#f3e5f4 48%,#f9eee7 76%,#fff5e2 100%)}
+.title-art{mask-image:linear-gradient(to bottom,#000 0%,#000 98%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 98%,transparent 100%)}
+.title-cats{margin-top:0}
+@media(max-height:700px){#app[data-view="title"] .title-cats{max-width:280px}.title-cats img{max-height:84px}.title-actions{gap:8px}.title-cover{padding-bottom:6px}.title-cover small{margin:6px 0 8px}}
+</style>
