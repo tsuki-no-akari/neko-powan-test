@@ -1,0 +1,63 @@
+name: Neko Powan - ZIP publish
+
+on:
+  push:
+    branches: [main]
+    paths: [neko-publish.zip]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Extract and validate public ZIP
+        run: |
+          python3 - <<'PY'
+          import pathlib, stat, zipfile
+          roots = set("index.html game.js i18n.js sw.js manifest.webmanifest apple-touch-icon.png favicon.png icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png bgm-shizuku.mp3".split())
+          image_suffixes = {".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"}
+          with zipfile.ZipFile("neko-publish.zip") as z:
+              entries = z.infolist()
+              names = {x.filename for x in entries}
+              if len(names) != len(entries) or not roots <= names:
+                  raise ValueError("Missing or duplicate release files")
+              if sum(x.file_size for x in entries) > 100_000_000:
+                  raise ValueError("Release too large")
+              for x in entries:
+                  p = pathlib.PurePosixPath(x.filename)
+                  if p.is_absolute() or ".." in p.parts or "\\" in x.filename or str(p) != x.filename or stat.S_ISLNK(x.external_attr >> 16):
+                      raise ValueError(f"Unsafe ZIP entry: {x.filename}")
+                  if not (x.filename in roots or (p.suffix.lower() in image_suffixes and (len(p.parts) == 1 or p.parts[0] == "assets"))):
+                      raise ValueError(f"Unexpected ZIP entry: {x.filename}")
+              if z.testzip() is not None:
+                  raise ValueError("Damaged ZIP")
+              z.extractall("site")
+          PY
+          test -f site/assets/runtime/281daa3a070d4da0a21175ac.webp
+          node --check site/game.js
+          node --check site/i18n.js
+          node --check site/sw.js
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
