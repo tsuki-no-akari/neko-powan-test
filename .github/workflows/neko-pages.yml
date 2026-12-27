@@ -3,7 +3,7 @@ name: Neko Powan - ZIP publish
 on:
   push:
     branches: [main]
-    paths: [neko-publish.zip]
+    paths: [neko-publish.zip, life-powan-check.html, .github/workflows/neko-pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -52,6 +52,25 @@ jobs:
           node --check site/game.js
           node --check site/i18n.js
           node --check site/sw.js
+      # Copy only the optional, separately isolated device check. The production
+      # ZIP validation, extraction, and application files above are unchanged.
+      - name: Add optional isolated life device check
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          source = Path("life-powan-check.html")
+          if source.exists() or source.is_symlink():
+              if source.is_symlink() or not source.is_file() or source.stat().st_size > 1_000_000:
+                  raise ValueError("Invalid life check file")
+              html = source.read_text(encoding="utf-8")
+              if "本体検証 28" not in html or "moon-life-game-device-check-28" not in html or "/neko-powan-test/life-powan-check.html" not in html:
+                  raise ValueError("Unexpected life check content")
+              dest = Path("site/life-powan-check.html")
+              if dest.exists() or dest.is_symlink():
+                  raise ValueError("Life check would overwrite a ZIP file")
+              shutil.copyfile(source, dest)
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
