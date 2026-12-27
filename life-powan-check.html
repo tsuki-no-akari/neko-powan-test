@@ -164,7 +164,7 @@
 .title-cover{position:relative;isolation:isolate;background:linear-gradient(180deg,#a8bbec 0%,#e6e3f4 40%,#f8e9e4 72%,#fff5e2 100%);box-shadow:0 5px 20px #6f65811a;padding-bottom:12px}.title-art{aspect-ratio:850/459;object-fit:contain}.title-cats{max-width:340px;padding:0 18px;gap:2px 5px;position:relative;margin:4px auto 10px}.title-cats img{max-height:104px;filter:none}.title-actions{padding:8px 16px 4px;gap:12px}.title-actions button{border-radius:24px;min-height:48px;line-height:1.35;white-space:normal}.title-actions .primary{min-height:60px;background:linear-gradient(#fff0cc,#f5dca8);box-shadow:0 3px 0 #c6a87b55}.title-credit{display:block;text-align:center;font-size:12px}.title-cover:not(.quiet){animation:nekoCoverIn .55s ease-out both}@keyframes nekoCoverIn{from{opacity:.15;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .playguide{text-align:left}.playguide h2{text-align:center}.playguide>p:first-of-type{text-align:center}.playguide .guide-hint{font-size:13px;color:#60736a;text-align:center;background:#f1eee4;border-radius:12px;padding:8px}.playguide details{padding:0;margin:8px 0;border:1px solid #d8d3c5;border-radius:14px;background:#fffdf7;overflow:hidden}.playguide summary{padding:12px;min-height:44px;box-sizing:border-box;line-height:1.5}.playguide details[open] summary{background:#e9efe4}.playguide details>p{padding:0 12px;line-height:1.85;margin:10px 0}.guide-magic{padding:0 10px 12px}.guide-magic>div{background:#f8f4eb}.guide-chain{padding:0 8px}.guide-chain img{width:clamp(40px,14vw,64px);height:clamp(40px,14vw,64px)}
 @media(prefers-reduced-motion:reduce){.title-cover:not(.quiet){animation:none}}@media(max-width:340px){.title-cats{padding:0 12px}.title-actions{padding:8px;gap:8px}.title-actions button{font-size:13px}}
-.language-settings{margin:10px auto;padding:8px;text-align:center;border:1px solid #d8c9d9;border-radius:12px;max-width:360px}.language-settings small{display:block}.language-settings button{margin:3px;min-width:80px}.language-settings button[aria-pressed="true"]{background:#4d736c;color:white}.language-settings p{font-size:1.05rem;margin:4px 0}.language-preview{margin:10px auto;padding:8px;text-align:center;border:1px dashed #bba9c3;border-radius:12px;max-width:360px}.language-preview small{display:block}.language-preview button{margin:3px;min-width:80px}.language-preview button[aria-pressed="true"]{background:#4d736c;color:white}.language-preview p{font-size:1.05rem;margin:4px 0}</style><div id="life-check-label" style="font:600 13px/1.4 system-ui,sans-serif;text-align:center;background:#fff4d6;color:#594737;padding:5px 8px;position:relative;z-index:2">本体検証 28｜模擬広告・検証用記録のみ</div><main id="app"></main><script src="i18n.js?v=4"></script><script>
+.language-settings{margin:10px auto;padding:8px;text-align:center;border:1px solid #d8c9d9;border-radius:12px;max-width:360px}.language-settings small{display:block}.language-settings button{margin:3px;min-width:80px}.language-settings button[aria-pressed="true"]{background:#4d736c;color:white}.language-settings p{font-size:1.05rem;margin:4px 0}.language-preview{margin:10px auto;padding:8px;text-align:center;border:1px dashed #bba9c3;border-radius:12px;max-width:360px}.language-preview small{display:block}.language-preview button{margin:3px;min-width:80px}.language-preview button[aria-pressed="true"]{background:#4d736c;color:white}.language-preview p{font-size:1.05rem;margin:4px 0}</style><div id="life-check-label" style="font:600 13px/1.4 system-ui,sans-serif;text-align:center;background:#fff4d6;color:#594737;padding:5px 8px;position:relative;z-index:2">本体検証 28｜改訂30・失敗時のみ消費｜模擬広告・検証用記録のみ</div><main id="app"></main><script src="i18n.js?v=4"></script><script>
 if(location.origin==='https://tsuki-no-akari.github.io'&&location.pathname==='/neko-powan-test/life-powan-check.html'){
 'use strict';
 (()=>{
@@ -172,9 +172,9 @@ if(location.origin==='https://tsuki-no-akari.github.io'&&location.pathname==='/n
 // transact(fn) must commit a single state transition atomically, or reject.
 const games=['neko-powan','nekopitari'];
 const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
-function createChallengeLedger({game,transact,now=Date.now,enabled=false,regularUsesEnergy=false,capacity,recoveryMs,adLimit,adWindowMs,offerMs,viewMs,attemptMs}){
+function createChallengeLedger({game,transact,now=Date.now,enabled=false,regularUsesEnergy=false,regularFailureOnly=false,capacity,recoveryMs,adLimit,adWindowMs,offerMs,viewMs,attemptMs}){
  if(!games.includes(game)||typeof transact!=='function'||![capacity,recoveryMs,adWindowMs,offerMs,viewMs,attemptMs].every(n=>integer(n,1))||!integer(adLimit))throw Error('invalid config');
- const config=[capacity,recoveryMs,adLimit,adWindowMs,offerMs,viewMs,attemptMs,...(regularUsesEnergy?['regular']:[])].join(':');
+ const config=[capacity,recoveryMs,adLimit,adWindowMs,offerMs,viewMs,attemptMs,...(regularUsesEnergy?['regular']:[]),...(regularFailureOnly?['failure-only']:[])].join(':');
  const run=async action=>{
   try{return await transact(game,old=>{
    const wall=now();if(!integer(wall)||wall>Number.MAX_SAFE_INTEGER-Math.max(recoveryMs,offerMs,viewMs,attemptMs))throw Error('clock');
@@ -187,7 +187,7 @@ function createChallengeLedger({game,transact,now=Date.now,enabled=false,regular
     s.energy+=n;s.next=s.energy===capacity?null:s.next+n*recoveryMs;
    }
    s.grants=s.grants.filter(x=>t-x<adWindowMs);
-   if(s.attempt&&t>=s.attempt.expires)s.attempt=null;
+   if(s.attempt&&s.attempt.expires!==null&&t>=s.attempt.expires)s.attempt=null;
    if(s.offer&&t>=s.offer.expires)s.offer=null;
    const result=action(s,t);return {state:s,result};
   })}catch{return null} // fail closed for enabled life-gated starts
@@ -195,6 +195,22 @@ function createChallengeLedger({game,transact,now=Date.now,enabled=false,regular
  const status=()=>run((s,t)=>({energy:s.energy,capacity,nextRecoveryAt:s.next,remainingMs:s.next===null?0:s.next-t,active:!!s.attempt,offerPending:!!s.offer,adRewardsRemaining:Math.max(0,adLimit-s.grants.length)}));
  return Object.freeze({
   status,
+  // A round reserves no visible life. Replacing an unfinished round settles it
+  // as a retirement atomically before issuing a new ticket.
+  beginRound:()=>regularFailureOnly?run((s,t)=>{
+   if(s.offer)return {id:null,retired:false,busy:true};
+   let retired=false;
+   if(s.attempt){s.attempt=null;retired=true;if(s.energy>0){s.energy--;s.next??=t+recoveryMs}}
+   if(!s.energy)return {id:null,retired};
+   s.attempt={id:++s.seq,expires:null};
+   return {id:s.attempt.id,retired};
+  }):Promise.resolve(null),
+  finishRound:(id,outcome)=>regularFailureOnly&&['clear','finish','fail','timeout','abandon'].includes(outcome)?run((s,t)=>{
+   if(!integer(id,1)||s.attempt?.id!==id)return false;
+   s.attempt=null;
+   if(['fail','timeout','abandon'].includes(outcome)&&s.energy>0){s.energy--;s.next??=t+recoveryMs}
+   return true;
+  }):Promise.resolve(false),
   start:kind=>kind==='regular'?(regularUsesEnergy?run((s,t)=>{
    if(!s.energy||s.offer)return null;
    s.energy--;s.next??=t+recoveryMs;return {regular:true,id:++s.seq};
@@ -268,10 +284,10 @@ function createRecoveryPreview({ledger,eligible,request}){
 
 // Normal and challenge rounds share a local balance per title. No SDK/network.
 const GAME_LIFE_CONFIG=Object.freeze({capacity:5,recoveryMs:20*60*1000,adLimit:3,adWindowMs:24*60*60*1000,offerMs:30000,viewMs:120000,attemptMs:3600000});
-function createGameLives({game,transact,now=Date.now,mockRecovery=null}){
+function createGameLives({game,transact,now=Date.now,mockRecovery=null,failureOnly=false}){
  // Only an explicitly injected local mock may enable recovery. No real provider in this bundle.
  const mock=typeof mockRecovery?.request==='function'&&typeof mockRecovery?.eligible==='function';
- const ledger=createChallengeLedger({game,transact:(key,fn)=>transact(key+(mock?':mock-life-v1':':normal-life-v1'),fn),now,...GAME_LIFE_CONFIG,regularUsesEnergy:true,enabled:mock});
+ const ledger=createChallengeLedger({game,transact:(key,fn)=>transact(key+(mock?':mock-life-v1':':normal-life-v1')+(failureOnly?':failure-v2':''),fn),now,...GAME_LIFE_CONFIG,regularUsesEnergy:true,regularFailureOnly:failureOnly,enabled:mock});
  const recovery=mock?createRecoveryPreview({ledger,eligible:mockRecovery.eligible,request:mockRecovery.request}):null;
  let pending=false;
  return Object.freeze({
@@ -280,10 +296,19 @@ function createGameLives({game,transact,now=Date.now,mockRecovery=null}){
    if(pending||!recovery)return 'unavailable';
    return recovery.show({confirm});
   },
-  async requestStart(onStart){
+  finishRound:ledger.finishRound,
+  async requestStart(onStart,onRetired=()=>{}){
    if(pending||recovery?.busy)return 'busy';
    pending=true;
    try{
+    if(failureOnly){
+     const round=await ledger.beginRound();
+     if(!round)return 'storage';
+     if(round.busy)return 'busy';
+     if(round.id!==null){onStart(round.id);return 'started'}
+     if(round.retired)onRetired();
+     return 'empty';
+    }
     const ticket=await ledger.start('regular');
     if(ticket){onStart();return 'started'}
     const state=await ledger.status();
@@ -296,9 +321,10 @@ function createGameLives({game,transact,now=Date.now,mockRecovery=null}){
 function isLocalLifeMock(location){
  try{return location.origin==='https://tsuki-no-akari.github.io'&&location.pathname==='/neko-powan-test/life-powan-check.html'}catch{return false}
 }
-function createLifePreviewUi({host,game,transact=(...args)=>createIndexedDbChallengeStore(host.indexedDB)(...args)}){
+function createLifePreviewUi({host,game,transact=(...args)=>createIndexedDbChallengeStore(host.indexedDB)(...args),failureOnly=false}){
  const mockMode=isLocalLifeMock(host.location);
- const controller=createGameLives({game,transact,mockRecovery:mockMode?{eligible:()=>isLocalLifeMock(host.location)&&!host.document.hidden,request:mockAd}:null});
+ const controller=createGameLives({game,transact,failureOnly,mockRecovery:mockMode?{eligible:()=>isLocalLifeMock(host.location)&&!host.document.hidden,request:mockAd}:null});
+ let settlement=Promise.resolve(true);
  let panel=null,language=()=> 'ja',cached=null,readAt=0,refreshing=false,busy=false,details=false;
  const en=()=>language()==='en';
  const local=(ja,eng)=>en()?eng:ja;
@@ -395,13 +421,22 @@ function createLifePreviewUi({host,game,transact=(...args)=>createIndexedDbChall
  // Refresh persisted state on visibility changes, and while the indicator is visible.
  host.setInterval(()=>{if(panel?.isConnected&&!host.document.hidden&&panel.getClientRects().length){paint();if(Date.now()-readAt>=10000||(cached?.remainingMs>0&&Date.now()-readAt>=cached.remainingMs))void refresh()}},1000);
  host.document.addEventListener('visibilitychange',()=>{if(!host.document.hidden)void refresh()});
- return Object.freeze({mount,async start(onStart,getLanguage){
+ return Object.freeze({mount,finish(id,outcome){
+  // Await any result save before accepting a retry. A fast retry after a
+  // clear must never turn that clear into an abandoned round.
+  const result=settlement.then(previous=>previous===null?null:controller.finishRound(id,outcome));
+  settlement=result;
+  return result.then(async done=>{
+   if(done===null)host.alert(local('ライフの保存に失敗しました。','Life balance could not be saved.'));
+   await refresh();return done;
+  });
+ },async start(onStart,getLanguage,onRetired){
   if(busy)return 'busy';busy=true;
   language=getLanguage;
   const root=host.document.querySelector('main')||host.document.body;
   const wasInert=root.inert;root.inert=true;
   try{
-   let result=await controller.requestStart(onStart);
+   let result=(await settlement)===null?'storage':await controller.requestStart(onStart,onRetired);
    await refresh();
    if(result==='empty')result=await exhausted();
    if(result==='retry')host.alert(local('ライフが回復しました。もう一度はじめるを押してください。','A life has recovered. Tap Play again.'));
@@ -411,13 +446,13 @@ function createLifePreviewUi({host,game,transact=(...args)=>createIndexedDbChall
   }finally{root.inert=wasInert;busy=false}
  }});
 }
-globalThis.GameLives=createLifePreviewUi({host:globalThis,game:'neko-powan'});
+globalThis.GameLives=createLifePreviewUi({host:globalThis,game:'neko-powan',failureOnly:true});
 })();
 
 'use strict';
 const roomImages={"room-4":"assets/room-4.webp","F008":"assets/F008.webp","furniture-garden-mug":"assets/furniture-garden-mug.webp","furniture-garden-bookshelf":"assets/furniture-garden-bookshelf.webp","F025":"assets/F025.webp","furniture-garden-books":"assets/furniture-garden-books.webp","F003":"assets/F003.webp","room-2":"assets/room-2.webp","F018":"assets/F018.webp","room-5":"assets/room-5.webp","F020":"assets/F020.webp","F010":"assets/F010.webp","F004":"assets/F004.webp","F050":"assets/F050.webp","F053":"assets/F053.webp","F046":"assets/F046.webp","furniture-garden-teapot":"assets/furniture-garden-teapot.webp","furniture-0":"assets/furniture-0.webp","F001":"assets/F001.webp","F007":"assets/F007.webp","furniture-garden-sofa":"assets/furniture-garden-sofa.webp","F045":"assets/F045.webp","F044":"assets/F044.webp","furniture-moon-curio":"assets/furniture-moon-curio.webp","F005":"assets/F005.webp","F013":"assets/F013.webp","room-1":"assets/room-1.webp","room-3":"assets/room-3.webp","F043":"assets/F043.webp","furniture-moon-starjar":"assets/furniture-moon-starjar.webp","room-0":"assets/room-0.webp"};
 const roomImage=id=>roomImages[id]||'assets/'+id+'.webp';
-const W=6,H=7,N=W*H,KEY='moon-life-check28-powan-save',names=['ハチ','黒','シャム','キジ','白','茶'],colors=['#ddd7cc','#53545d','#bfa487','#ab9d82','#fff','#efbd83'];
+const W=6,H=7,N=W*H,KEY='moon-life-check28-r30-powan-save',names=['ハチ','黒','シャム','キジ','白','茶'],colors=['#ddd7cc','#53545d','#bfa487','#ab9d82','#fff','#efbd83'];
 const adjacent=(a,b)=>a!==b&&Math.abs(a%W-b%W)<=1&&Math.abs(Math.floor(a/W)-Math.floor(b/W))<=1;
 const score=n=>10*n+5*(n-3)**2;
 function hasMove(b){return b.some((v,i)=>b.filter((x,j)=>x===v&&adjacent(i,j)).length>=2)}
@@ -451,7 +486,7 @@ if(typeof document!=='undefined'){
 const app=document.querySelector('#app');const visualTest=false;
 // Keep normal-play localization disabled until browser and device checks pass.
 const NORMAL_I18N_RELEASE=true;
-const LANGUAGE_KEY='moon-life-check28-powan-language';
+const LANGUAGE_KEY='moon-life-check28-r30-powan-language';
 function readLanguage(storage){try{return storage().getItem(LANGUAGE_KEY)==='en'?'en':'ja'}catch{return 'ja'}}
 function writeLanguage(storage,lang){if(!['ja','en'].includes(lang))return false;try{const s=storage();s.setItem(LANGUAGE_KEY,lang);return s.getItem(LANGUAGE_KEY)===lang}catch{return false}}
 const i18nPreview=visualTest&&new URLSearchParams(location.search).get('i18n')==='1';
@@ -504,7 +539,7 @@ try{if(!visualTest)saveSnapshot=saveKeys.map(k=>localStorage.getItem(k))}catch{s
 try{for(const k of visualTest?[]:saveKeys){let raw=saveSnapshot[saveKeys.indexOf(k)];if(raw==null)continue;foundSave=true;try{let d=JSON.parse(raw);if(valid(d)){data=d;loadedSave=true;if(k!==KEY)notice='予備保存から復元しました';break}}catch{}notice='保存を読み込めませんでした'}}catch{saveBlocked=true;notice='端末保存を利用できません'}
 if(foundSave&&!loadedSave){saveBlocked=true;notice='保存記録を保護中です。元の記録を上書きしません。';}
 // Local transfer format v1. Not a purchase receipt or cloud synchronization.
-const transferTag='moon-life-check28-powan-save', transferMax=1024*1024, transferRecoveryKey=KEY+'.before-transfer';
+const transferTag='moon-life-check28-r30-powan-save', transferMax=1024*1024, transferRecoveryKey=KEY+'.before-transfer';
 function transferSafeTree(v,depth=0){if(depth>15)return false;if(v===null||typeof v==='boolean')return true;if(typeof v==='number')return Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER;if(typeof v==='string')return /^[a-zA-Z0-9_.:+/-]{0,160}$/.test(v);if(Array.isArray(v))return v.length<=1000&&v.every(x=>transferSafeTree(x,depth+1));return typeof v==='object'&&Object.keys(v).length<=1000&&Object.entries(v).every(([k,x])=>/^[a-zA-Z0-9_.-]{1,100}$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)&&transferSafeTree(x,depth+1));}
 const transferMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function transferValidate(d){if(!transferSafeTree(d)||!valid(d)||!transferMap(d.settings)||!transferMap(d.best))return false;for(const k of ['inventory','collection','daily','stars','chests','events','tutorialSeen'])if(d[k]!==undefined&&!transferMap(d[k]))return false;if(d.inventory&&(!nonnegative(d.inventory.shuffle)||!nonnegative(d.inventory.extra)))return false;if(d.tickets!==undefined&&!nonnegative(d.tickets))return false;if(d.progress!==undefined&&(!nonnegative(d.progress)||d.progress>100))return false;if(d.collection&&!Object.values(d.collection).every(v=>typeof v==='boolean'))return false;if(d.daily&&(!nonnegative(d.daily.day)||d.daily.day>7||typeof d.daily.last!=='string'))return false;if(d.stars&&!Object.values(d.stars).every(v=>nonnegative(v)&&v<=3))return false;if(d.events&&!Object.values(d.events).every(v=>transferMap(v)&&typeof v.claimed==='boolean'&&(v.clears===undefined||nonnegative(v.clears))))return false;if(d.rooms!==undefined&&(!Array.isArray(d.rooms)||d.rooms.length>3||!d.rooms.every(r=>transferMap(r)&&Array.isArray(r.placed)&&r.placed.every(p=>transferMap(p)&&typeof p.id==='string'&&Number.isFinite(p.x)&&Number.isFinite(p.y)))))return false;if(d.deferredStageSession!==undefined&&!valid({...d,session:d.deferredStageSession}))return false;return true;}
@@ -872,8 +907,8 @@ function useMagic(i,center){const x=s();if(view!=='playing'||locked||drag||!x||x
 function announceShuffle(x){if(!x?.autoShuffle)return;delete x.autoShuffle;save();const wrap=app.querySelector('#boardwrap');if(!wrap)return;const n=document.createElement('div');n.className='auto-shuffle-note';n.setAttribute('role','status');n.textContent=previewText('猫たちの魔法で、並び替え！');wrap.append(n);wrap.classList.add('auto-shuffle-glow');chime(3);setTimeout(()=>{n.remove();wrap.classList.remove('auto-shuffle-glow')},1200)}
 function announceMagicReady(i){const wrap=app.querySelector('#boardwrap');if(!wrap)return;const n=document.createElement('div');n.className='magic-ready-notice'+(data.settings.reduce?' quiet':'');n.setAttribute('role','status');n.innerHTML=`<span class="magic-rays" aria-hidden="true"></span>${Array.from({length:12},(_,j)=>`<span class="magic-spark" aria-hidden="true" style="--angle:${j*30}deg;--delay:${j%3*90}ms">✦</span>`).join('')}<img src="assets/${i}.webp" alt=""><b>${['はち','くろ','シャム','きじ','しろ','とら'][i]}ちゃんの魔法がたまったよ！</b>`;document.body.querySelector('.magic-ready-notice')?.remove();previewNode(n);document.body.append(n);if(data.settings.sfx)chime(3);setTimeout(()=>n.remove(),2400)}
 function commit(){if(saveConflict||locked||view!=='playing')return;let p=path.slice();cancel();if(p.length<3)return;globalThis.GameAnalytics?.move({mode:s().mode,stage:s().stage});if(s().mode==='stage'){if(!data.tutorialSeen?.chain)tutorialDone('chain');else if(!data.tutorialSeen?.charge)tutorialDone('charge');}locked=true;let token=++animationToken,reduce=data.settings.reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches,old=s().board.slice();s().points+=score(p.length);if(s().mode==='stage'){s().magic=magicPower(s());const i=old[p[0]],before=s().magic[i];s().magic[i]=Math.min(100,before+magicGain(p.length,i));refreshMagic(s());if(before<100&&s().magic[i]===100)announceMagicReady(i);}if(s().mode==='stage'){s().moves--;let g=stageSpec(s().stage);if(s().goalVersion===1){s().collected=(s().collected||0)+p.filter(i=>old[i]===g.cat).length;s().chains=(s().chains||0)+(p.length>=g.length&&g.chains?1:0);}}s().board=collapse(old,p,s().mode==='stage'&&s().goalVersion===1?stageSpec(s().stage):undefined,s());save();let x=s(),cells=[...app.querySelectorAll('[data-i]')];chime(p.length);feedback(p,reduce);if(!reduce)p.forEach(i=>cells[i].classList.add('pop'));if(x.mode==='stage')app.querySelector('#time').textContent=previewText('残り '+x.moves+'手');let points=app.querySelector('#points');if(points)points.textContent=x.points;let gg=app.querySelector('#goals');if(gg)gg.textContent=previewText(goalText(x));let count=app.querySelector('#count');if(count)count.textContent=previewText(`${p.length}匹  +${score(p.length)}点`);setTimeout(()=>{if(token!==animationToken||view!=='playing'||s()!==x)return;let changed=new Set(p.map(i=>i%W));cells.forEach((e,i)=>{let v=x.board[i];e.classList.remove('pop','fall');e.dataset.cat=v;e.style.background=colors[v];e.style.color=v===1?'white':'#39352f';e.setAttribute('aria-label',previewText(names[v]+' '+(i+1)));e.querySelector('img').src='assets/'+v+'.webp';if(!reduce&&changed.has(i%W)){void e.offsetWidth;e.classList.add('fall')}});setTimeout(()=>{if(token===animationToken){locked=false;if(x.mode==='stage'&&stageOutcome(x))finish();else {announceShuffle(x);tutorialUpdate()}}},reduce?0:220)},reduce?0:290)}
-function start(m,id){if(saveConflict)return;if(m==='stage'&&(!Number.isInteger(id)||id<1||id>RELEASED_STAGES||id>data.progress+1))return;if(s()&&!previewConfirm('途中のゲームを破棄して新しく始めますか？'))return;if(visualTest||i18nPreview)return startLifeCore(m,id);return globalThis.GameLives.start(()=>startLifeCore(m,id),()=>previewLanguage)}
-function startLifeCore(m,id){globalThis.GameAnalytics?.newRound();data.session={mode:m,left:60000,points:0,board:fresh(m==='stage'?stageSpec(id):undefined),...(m==='stage'?{stage:id,moves:stageSpec(id).moves,goalVersion:1,collected:0,chains:0,magic:startingMagic(data,id),shuffle:false,extra:false,tools:{shuffle:true,extra:true}}:{})};save();view='playing';clock=performance.now();render()}
+function start(m,id){if(saveConflict)return;if(m==='stage'&&(!Number.isInteger(id)||id<1||id>RELEASED_STAGES||id>data.progress+1))return;if(s()&&!previewConfirm('途中のゲームを破棄して新しく始めますか？'))return;if(visualTest||i18nPreview)return startLifeCore(m,id);return globalThis.GameLives.start(ticket=>startLifeCore(m,id,ticket),()=>previewLanguage,()=>{data.session=null;save();view='home';render()})}
+function startLifeCore(m,id,ticket){globalThis.GameAnalytics?.newRound();data.session={lifeRound:ticket,mode:m,left:60000,points:0,board:fresh(m==='stage'?stageSpec(id):undefined),...(m==='stage'?{stage:id,moves:stageSpec(id).moves,goalVersion:1,collected:0,chains:0,magic:startingMagic(data,id),shuffle:false,extra:false,tools:{shuffle:true,extra:true}}:{})};save();view='playing';clock=performance.now();render()}
 let toolPromptOpen=false;
 function askTool(k,rescue=false){
  if(toolPromptOpen)return Promise.resolve(false);
@@ -889,7 +924,7 @@ function askTool(k,rescue=false){
   previewNode(d);document.body.append(d);try{d.showModal()}catch{end(previewConfirm(message))}
  });
 }
-async function finish(early=false){if(toolPromptOpen)return;animationToken++;locked=false;let x=s();if(!x)return;if(x.mode==='stage'){if(!early&&stageOutcome(x)==='fail'&&x.goalVersion===1&&!x.extra&&data.inventory.extra>0){const accepted=await askTool('extra',true);if(accepted===null||s()!==x||saveConflict)return;if(accepted&&!x.extra&&data.inventory.extra>0&&stageOutcome(x)==='fail'){x.extra=true;data.inventory.extra--;x.moves+=5;save();view='playing';render();chime(3);return;}}let clear=!early&&stageOutcome(x)==='clear',first=clear&&x.stage===data.progress+1,reward=clear?Math.max(1,Math.floor(x.points/100))+(first?stageSpec(x.stage).reward:0):0;let stars=clear?stageStars(x):0,chest=0;if(clear)settleMagic(data,x,true);if(first){data.progress=x.stage;data.inventory.shuffle++;data.inventory.extra++;}const hadCard=worldComplete(data.stars,Math.floor((x.stage-1)/STAGES_PER_WORLD));if(clear){eventClear(data,eventSpec());data.stars[x.stage]=Math.max(data.stars[x.stage]||0,stars);if(x.stage%5===0&&!data.chests[x.stage]){chest=x.stage*2;data.chests[x.stage]=true;reward+=chest}}data.coins+=reward;result={mode:'stage',stage:x.stage,points:x.points,clear,reward,stars,chest,first,newCard:clear&&!hadCard&&worldComplete(data.stars,Math.floor((x.stage-1)/STAGES_PER_WORLD)),newWorld:first&&x.stage%20===0&&x.stage<RELEASED_STAGES};globalThis.GameAnalytics?.end(early?'abandon':clear?'clear':'fail');data.session=null;save();cancel();view='result';render();if(clear&&data.settings.sfx)[523,659,784,1047,1319].forEach((f,i)=>note(f,.32,.035,i*.13));return}let reward=early?0:x.points?Math.max(1,Math.floor(x.points/100)):0;if(!early)data.best[x.mode]=Math.max(data.best[x.mode],x.points);data.coins+=reward;result={mode:x.mode,points:x.points,best:data.best[x.mode],reward};globalThis.GameAnalytics?.end(early?'abandon':'finish');data.session=null;save();cancel();view='result';render()}
+async function finish(early=false){if(toolPromptOpen)return;animationToken++;locked=false;let x=s();if(!x)return;if(x.mode==='stage'){if(!early&&stageOutcome(x)==='fail'&&x.goalVersion===1&&!x.extra&&data.inventory.extra>0){const accepted=await askTool('extra',true);if(accepted===null||s()!==x||saveConflict)return;if(accepted&&!x.extra&&data.inventory.extra>0&&stageOutcome(x)==='fail'){x.extra=true;data.inventory.extra--;x.moves+=5;save();view='playing';render();chime(3);return;}}let clear=!early&&stageOutcome(x)==='clear',first=clear&&x.stage===data.progress+1,reward=clear?Math.max(1,Math.floor(x.points/100))+(first?stageSpec(x.stage).reward:0):0;let stars=clear?stageStars(x):0,chest=0;if(clear)settleMagic(data,x,true);if(first){data.progress=x.stage;data.inventory.shuffle++;data.inventory.extra++;}const hadCard=worldComplete(data.stars,Math.floor((x.stage-1)/STAGES_PER_WORLD));if(clear){eventClear(data,eventSpec());data.stars[x.stage]=Math.max(data.stars[x.stage]||0,stars);if(x.stage%5===0&&!data.chests[x.stage]){chest=x.stage*2;data.chests[x.stage]=true;reward+=chest}}data.coins+=reward;result={mode:'stage',stage:x.stage,points:x.points,clear,reward,stars,chest,first,newCard:clear&&!hadCard&&worldComplete(data.stars,Math.floor((x.stage-1)/STAGES_PER_WORLD)),newWorld:first&&x.stage%20===0&&x.stage<RELEASED_STAGES};if(!visualTest&&!i18nPreview)void globalThis.GameLives.finish(x.lifeRound,early?'abandon':clear?'clear':'fail');globalThis.GameAnalytics?.end(early?'abandon':clear?'clear':'fail');data.session=null;save();cancel();view='result';render();if(clear&&data.settings.sfx)[523,659,784,1047,1319].forEach((f,i)=>note(f,.32,.035,i*.13));return}let reward=early?0:x.points?Math.max(1,Math.floor(x.points/100)):0;if(!early)data.best[x.mode]=Math.max(data.best[x.mode],x.points);data.coins+=reward;result={mode:x.mode,points:x.points,best:data.best[x.mode],reward};if(!visualTest&&!i18nPreview)void globalThis.GameLives.finish(x.lifeRound,early?'abandon':'finish');globalThis.GameAnalytics?.end(early?'abandon':'finish');data.session=null;save();cancel();view='result';render()}
 function pause(){if(view!=='playing')return;if(s().mode==='quick'){s().left=Math.max(0,s().left-(performance.now()-clock));if(!s().left){finish();return}}animationToken++;locked=false;cancel();view='paused';save();render()}
 let pageTurning=false;
 function stageEntrance(id){if(pageTurning||saveConflict||!Number.isInteger(id)||id<1||id>RELEASED_STAGES||id>data.progress+1)return;selectedTools={};const reduced=data.settings.reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches;pageTurning=true;const g=stageSpec(id),scene=document.createElement('div');scene.className='storybook-transition entrance-scene';scene.setAttribute('aria-label','ステージ '+id+' の目標');scene.innerHTML=`<div class="storybook-frame entrance-frame"><div class="landbook entrance-book"><div class="landleaf stageleaf"><small>星のかけら</small><span class="stagemoon">★</span><h2>STAGE ${id}</h2><p>第 ${id} ページ</p></div><div class="landleaf goalleaf"><div class="missiontitle">今回の目標</div>${goalCards(g)}<p class="movechip">使える手数 ${g.moves}手</p></div><div class="entrance-cover" aria-hidden="true"><span class="entrance-cover-moon">☾</span><small>✧ 星のかけら ✧</small><span>🐾</span></div></div><svg class="entrance-light" viewBox="0 0 360 210" aria-hidden="true"><ellipse cx="180" cy="108" rx="174" ry="76" pathLength="100"/><ellipse cx="180" cy="108" rx="174" ry="76" pathLength="100"/></svg><div class="entrance-glow"></div></div>`;previewNode(scene);app.append(scene);if(reduced)scene.classList.add('entrance-still');chime(3);const book=scene.querySelector('.entrance-book');let ended=false;let swirlTimer,endTimer;const cleanup=()=>{clearTimeout(swirlTimer);clearTimeout(endTimer);scene.remove();pageTurning=false;document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('pagehide',abort)};const abort=()=>{if(ended)return;ended=true;cleanup()};const onHidden=()=>{if(document.hidden)abort()};const complete=()=>{if(ended)return;ended=true;cleanup();if(!saveConflict&&!document.hidden){start('stage',id);window.scrollTo(0,0)}};document.addEventListener('visibilitychange',onHidden);window.addEventListener('pagehide',abort);if(!reduced)swirlTimer=setTimeout(()=>{if(scene.isConnected)vortexBook(book)},2200);endTimer=setTimeout(complete,reduced?1800:3330)}
